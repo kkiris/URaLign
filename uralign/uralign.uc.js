@@ -5,12 +5,21 @@
 		const input = document.getElementById("urlbar-input");
 		const urlbar = document.getElementById("urlbar");
 
-		if (!input || !urlbar) return;
+		if (!input || !urlbar) {
+			console.warn("[URaLign] URL bar elements not found.");
+			return;
+		}
+
+		const browser =
+			typeof gBrowser !== "undefined" ? gBrowser : null;
 
 		const canvas = document.createElement("canvas");
 		const context = canvas.getContext("2d");
 
-		if (!context) return;
+		if (!context) {
+			console.error("[URaLign] Canvas context unavailable.");
+			return;
+		}
 
 		let animationFrame;
 
@@ -20,7 +29,6 @@
 			animationFrame = requestAnimationFrame(() => {
 				const style = getComputedStyle(input);
 
-				// measure URL text
 				context.font = style.font;
 
 				const text = input.value || input.placeholder || "";
@@ -32,7 +40,6 @@
 				const availableWidth =
 					input.clientWidth - paddingLeft - paddingRight;
 
-				// calc indent to center text
 				const indent = Math.max(
 					0,
 					(availableWidth - textWidth) / 2
@@ -45,7 +52,7 @@
 			});
 		}
 
-		// URL input changes
+		// input changes
 		input.addEventListener("input", updateAlignment);
 		input.addEventListener("change", updateAlignment);
 
@@ -57,32 +64,32 @@
 		window.addEventListener("resize", updateAlignment);
 
 		// tab switches
-		const tabContainer = gBrowser?.tabContainer;
+		const tabContainer = browser?.tabContainer;
 
 		tabContainer?.addEventListener(
 			"TabSelect",
 			updateAlignment
 		);
 
-
+		// nav changes
 		const progressListener = {
 			onLocationChange() {
 				updateAlignment();
 			}
 		};
 
-		gBrowser?.addTabsProgressListener(progressListener);
+		browser?.addTabsProgressListener(progressListener);
 
-		// input dim changes
+		// URL bar resizes
 		const resizeObserver = new ResizeObserver(updateAlignment);
 		resizeObserver.observe(input);
 
-		// placeholder / value attr changes
+		// placeholder changes
 		const mutationObserver = new MutationObserver(updateAlignment);
 
 		mutationObserver.observe(input, {
 			attributes: true,
-			attributeFilter: ["value", "placeholder"]
+			attributeFilter: ["placeholder"]
 		});
 
 
@@ -101,8 +108,10 @@
 				updateAlignment
 			);
 
-			gBrowser?.removeTabsProgressListener(progressListener);
+			browser?.removeTabsProgressListener(progressListener);
 		}, { once: true });
+
+		console.log("[URaLign] Initialization success!");
 	}
 
 	if (document.readyState === "loading") {
