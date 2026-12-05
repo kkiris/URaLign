@@ -5,12 +5,16 @@
 #urlbar-input {
 	text-align: left !important;
 	text-indent: var(--uralign-center-indent, 0px) !important;
-	transition: text-indent var(--uc-uralign-duration, 150ms) ease !important;
+	transition: text-indent var(--uc-uralign-duration, 180ms) ease !important;
 }
 
 #urlbar:hover #urlbar-input,
 #urlbar:focus-within #urlbar-input {
 	text-indent: 0px !important;
+}
+
+#urlbar-input.no-transition {
+	transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
